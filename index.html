@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Symphonia</title>
+<meta name="claude:search" content="Symphonia ist eine Klavier-Lern-App mit fallenden Noten in Blau und Grün, ähnlich wie Synthesia. Man hört Stücke an, lernt sie Taste für Taste, übt Gehör und Notenlesen, nimmt sich auf und lädt MIDI-Dateien. Dunkle Glasoptik mit schwebender Leiste unten.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="Klavier lernen mit fallenden Noten">
+<meta name="theme-color" content="#15304c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Symphonia">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div class="buehnenlicht" aria-hidden="true"></div>
+<div class="rand rand-o" aria-hidden="true"></div><div class="rand rand-u" aria-hidden="true"></div>
+<div id="vorhang" aria-hidden="true"></div>
+<div id="seiten">
+  <main id="s-start" class="seite"><h1>Symphonia</h1>
+    <div class="wahl" id="filter" role="group" aria-label="Stücke filtern"></div>
+    <div id="liste"></div>
+    <div class="knoepfe"><button class="knopf voll" data-tu="einspielen">Selbst einspielen</button><button class="knopf" data-tu="import">MIDI-Datei laden</button></div>
+    <footer>Mit ❤️ gemacht von Kerem</footer></main>
+  <main id="s-ueben" class="seite" hidden></main>
+  <main id="s-klavier" class="seite" hidden></main>
+  <main id="s-verlauf" class="seite" hidden></main>
+  <main id="s-mehr" class="seite" hidden></main>
+</div>
+<nav id="reiter" aria-label="Hauptbereiche"></nav>
+
+<section id="spieler" class="buehne" hidden>
+  <canvas id="roll"></canvas>
+  <div class="oben">
+    <div class="leiste">
+      <button class="glas rund" data-tu="zurueck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="glas titel"><b id="pTitel"></b><small id="pInfo"></small></div>
+      <div class="uebenreihe nur-ueben"><button class="glas pille" id="eingabe" data-tu="eingabe"></button><button class="glas pille nur-lernen" data-tu="vorspielen">Vorspielen</button><button class="glas pille nur-lernen" data-tu="weiter">Überspringen</button></div>
+      <div class="glas wahl" id="modus" role="group" aria-label="Modus"></div>
+      <button class="glas rund" id="notenAn" data-tu="notenband" aria-label="Noten einblenden" aria-pressed="false"><svg viewBox="0 0 24 24"><ellipse cx="8" cy="18" rx="3.4" ry="2.6" fill="currentColor"/><path d="M11.200 18V4c1 3 5.300 3.600 4.800 8"/></svg></button>
+      <button class="glas rund" id="pStift" data-tu="stift" aria-label="Töne bearbeiten" hidden><svg viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.500a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"/></svg></button>
+      <button class="glas rund" data-tu="optionen" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+    </div>
+    <div class="leiste zwei">
+      <div class="glas transport"><button class="rund" id="play" data-tu="play" aria-label="Abspielen"></button><button class="rund" data-tu="anfang" aria-label="Zum Anfang"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 6l-9 6 9 6z"/></svg></button><input id="pos" type="range" min="0" max="1000" value="0" aria-label="Position"></div>
+      <div class="glas tempo"><button data-tu="langsamer" aria-label="Langsamer">−</button><output id="tempo">100 %</output><button data-tu="schneller" aria-label="Schneller">+</button></div>
+      <div class="werkzeuge"><div class="glas wahl" id="haende" role="group" aria-label="Hände"></div><div class="glas kapsel"><button class="werk" id="schleife"></button></div></div>
+    </div>
+    <canvas id="band" class="glas" hidden></canvas>
+    <div class="darunter"><div id="stand" class="stand" hidden></div><div id="sprung" class="sprung glas"></div><div id="meldung" class="meldung glas" role="status"></div></div>
+  </div>
+  <div id="zahl" class="zahl" aria-hidden="true"></div>
+  <button class="glas startknopf" id="start-knopf" data-tu="play"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><span>Start</span></button>
+</section>
+
+<section id="editor" class="buehne" hidden>
+  <canvas id="eroll"></canvas>
+  <div class="oben">
+    <div class="leiste">
+      <button class="glas rund" data-ed="raus" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="glas titel"><b id="eTitel"></b><small id="eInfo"></small></div>
+      <button class="glas rund" data-ed="zurueck" aria-label="Rückgängig"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="glas rund" data-ed="vor" aria-label="Wiederholen"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+      <button class="glas pille ja" data-ed="sichern">Speichern</button>
+    </div>
+    <div class="leiste eng">
+      <button class="glas rund" id="ePlay" data-ed="play" aria-label="Ab hier anhören"></button>
+      <div class="glas wahl" id="eModus" role="group" aria-label="Werkzeug"></div>
+      <button class="glas rund" data-ed="teilen" aria-label="Hände neu aufteilen"><svg viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="3 3"/><rect x="3" y="8" width="5" height="8" rx="1.5" fill="#86b0e6" stroke="none"/><rect x="16" y="8" width="5" height="8" rx="1.5" fill="#a4e85a" stroke="none"/></svg></button>
+    </div>
+    <div class="leiste eng"><div class="glas kapsel" id="eAuswahl"><button class="werk" data-ed="blau" aria-label="Linke Hand, blau"><i class="tupf l"></i></button><button class="werk" data-ed="gruen" aria-label="Rechte Hand, grün"><i class="tupf r"></i></button><button class="werk" data-ed="tiefer" aria-label="Halbton tiefer"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="werk" data-ed="hoeher" aria-label="Halbton höher"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button class="werk" data-ed="kuerzer" aria-label="Kürzer"><svg viewBox="0 0 24 24"><path d="M12 3v6M9 6l3 3 3-3M12 21v-6M9 18l3-3 3 3M5 12h14"/></svg></button><button class="werk" data-ed="laenger" aria-label="Länger"><svg viewBox="0 0 24 24"><path d="M12 9V3M9 6l3-3 3 3M12 15v6M9 18l3 3 3-3M5 12h14"/></svg></button><button class="werk" data-ed="mehrere" aria-label="Mehrere auswählen"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="11" height="11" rx="3"/><path d="M19 9v7a3 3 0 0 1-3 3H9M7 9.500l2 2 3.500-4"/></svg></button><button class="werk" data-ed="weg" aria-label="Löschen"><svg viewBox="0 0 24 24"><path d="M5 7h14M9.500 7V4.500h5V7M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/></svg></button></div><div class="glas titel" id="eHinweis"></div></div>
+    <div class="darunter"><div id="emeldung" class="meldung glas" role="status"></div></div>
+  </div>
+</section>
+
+<section id="frei" class="buehne" hidden>
+  <canvas id="froll"></canvas>
+  <div class="oben">
+    <div class="leiste">
+      <button class="glas rund" data-tu="zurueck" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="glas titel"><b>Frei spielen</b><small id="fInfo"></small></div>
+      <button class="glas pille" id="fEingabe" data-tu="eingabe"></button>
+      <button class="glas pille aufnahme" id="rec" data-tu="aufnahme"><i></i><span>Aufnehmen</span></button>
+    </div>
+    <div class="leiste"><div class="werkzeuge"><div class="glas kapsel"></div></div><button class="glas rund" id="fEdit" data-tu="bearbeiten" aria-label="Klaviatur anpassen" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.500a2.100 2.100 0 0 1 0 3L8.500 19zM14.500 6l3.500 3.500"/></svg></button></div>
+    <div id="fHinweis" class="glas hinweisfeld" hidden><b>Klaviatur anpassen</b><span>Zwei Finger auseinander oder zusammen: Tastenbreite<br>Ein Finger hoch oder runter: Höhe<br>Ein Finger seitlich: Ausschnitt verschieben</span><div><button class="pille" data-tu="lageZurueck">Zurücksetzen</button><button class="pille ja" data-tu="lageFertig">Fertig</button></div></div>
+    <div class="darunter"><div id="fmeldung" class="meldung glas" role="status"></div></div>
+    <div id="ton" class="ton"></div><div id="akkord" class="akkord"></div>
+  </div>
+  <div class="lage"><button class="glas rund" data-tu="tiefer" aria-label="Eine Oktave tiefer"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="glas rund" data-tu="hoeher" aria-label="Eine Oktave höher"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+</section>
+
+<section id="quiz" class="buehne" hidden></section>
+<section id="kalib" class="buehne" hidden></section>
+
+<dialog id="blatt"><div id="inhalt"></div></dialog>
+<input type="file" id="datei" multiple hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>
